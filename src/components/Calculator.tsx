@@ -5,7 +5,7 @@ import { ModeBar } from './ModeBar';
 import { Keypad } from './Keypad';
 
 export function Calculator() {
-  const { state, dispatch, display, expression } = useCalculator();
+  const { state, dispatch, display } = useCalculator();
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -77,7 +77,7 @@ export function Calculator() {
         <span className="ml-2 text-xs text-[#8e8e93]">计算器</span>
       </div>
       <ModeBar mode={state.mode} onChange={(m) => dispatch({ type: 'mode', mode: m })} />
-      <Display expression={expression} text={display} />
+      <Display text={display} />
       <Keypad state={state} dispatch={dispatch} />
     </div>
   );
