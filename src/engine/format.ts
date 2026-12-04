@@ -37,11 +37,3 @@ function toScientific(value: Decimal): string {
   return `${mantissa}e${exp >= 0 ? '+' : '-'}${Math.abs(exp)}`;
 }
 
-/** 表达式行中数字的安全展示（异常时回退到原文，不影响计算）。 */
-export function formatTokenNumber(value: Decimal): string {
-  try {
-    return formatDecimal(value);
-  } catch {
-    return value.toString();
-  }
-}

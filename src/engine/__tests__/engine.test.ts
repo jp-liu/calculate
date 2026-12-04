@@ -159,6 +159,13 @@ describe('E 组：交互边界', () => {
     s = tap(s, '=');
     expect(displayText(s)).toBe('18');
   });
+  it('AC-I03b 新输入清除 lastOp（2+3=5 后输 7 按 = 仍为 7）', () => {
+    let s = press(['2', '+', '3', '=']);
+    expect(displayText(s)).toBe('5');
+    s = tap(s, '7');
+    s = tap(s, '=');
+    expect(displayText(s)).toBe('7');
+  });
   it('AC-I04 正负号可作用于结果（5 × 3 ± = -15）', () => {
     expect(show(['5', '*', '3', 'neg', '='])).toBe('-15');
   });

@@ -1,5 +1,5 @@
 import { Decimal, PI } from './decimal';
-import { formatDecimal, formatTokenNumber } from './format';
+import { formatDecimal } from './format';
 import { applyOp, evaluateTokens, CalcError } from './evaluate';
 import type { CalcState, Action, Op, UnaryFn, Mode, Angle, Token } from './types';
 
@@ -22,32 +22,6 @@ export function initialState(mode: Mode = 'basic', angle: Angle = 'DEG'): CalcSt
 export function displayText(s: CalcState): string {
   if (s.error) return '错误';
   return s.entry === '' ? '0' : s.entry;
-}
-
-export function expressionText(s: CalcState): string {
-  if (s.error) return '';
-  const parts: string[] = [];
-  for (const t of s.tokens) {
-    if (t.type === 'num') parts.push(formatTokenNumber(t.value));
-    else parts.push(opSymbol(t.op));
-  }
-  if (!s.pendingOp && s.tokens.length > 0) {
-    parts.push(s.entry);
-  }
-  return parts.join(' ');
-}
-
-function opSymbol(op: Op): string {
-  switch (op) {
-    case '*':
-      return '×';
-    case '/':
-      return '÷';
-    case '-':
-      return '−';
-    default:
-      return op;
-  }
 }
 
 function normalizeEntry(entry: string): string {
@@ -89,7 +63,8 @@ function inputDigit(s: CalcState, d: string): CalcState {
     return { ...initialState(s.mode, s.angle), entry: d, overwrite: false };
   }
   if (s.overwrite) {
-    return { ...s, entry: d, exact: null, overwrite: false, pendingOp: false };
+    // 开始输入新数字：清除连续等号的 lastOp（只有紧跟 = 再按 = 才复用）
+    return { ...s, entry: d, exact: null, overwrite: false, pendingOp: false, lastOp: null };
   }
   let entry = s.entry;
   if (entry === '0') {
@@ -108,7 +83,7 @@ function inputDot(s: CalcState): CalcState {
     return { ...initialState(s.mode, s.angle), entry: '0.', overwrite: false };
   }
   if (s.overwrite) {
-    return { ...s, entry: '0.', exact: null, overwrite: false, pendingOp: false };
+    return { ...s, entry: '0.', exact: null, overwrite: false, pendingOp: false, lastOp: null };
   }
   if (s.entry.includes('.')) return s;
   const entry = s.entry === '' || s.entry === '-' ? `${s.entry}0.` : `${s.entry}.`;
