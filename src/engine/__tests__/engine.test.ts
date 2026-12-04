@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { reducer, initialState, displayText } from '../calculator';
+import { reducer, initialState, displayText, expressionText } from '../calculator';
 import type { CalcState, Mode, Op, UnaryFn } from '../types';
 
 function tap(state: CalcState, key: string): CalcState {
@@ -212,5 +212,37 @@ describe('模式切换保留状态', () => {
     expect(displayText(s)).toBe('5');
     s = reducer(s, { type: 'mode', mode: 'basic' });
     expect(displayText(s)).toBe('5');
+  });
+});
+
+describe('v1.1 双行表达式（仅展示，不参与计算）', () => {
+  it('输入中实时显示整串表达式（多步优先级）', () => {
+    const s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8']);
+    expect(expressionText(s)).toBe('8888 + 8888 ÷ 88 − 88 ÷ 88');
+  });
+
+  it('AC-V11-1/2 按 = 后表达式保留全式并带「=」，结果 = 8988', () => {
+    const s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8', '=']);
+    expect(displayText(s)).toBe('8988');
+    expect(expressionText(s)).toBe('8888 + 8888 ÷ 88 − 88 ÷ 88 =');
+  });
+
+  it('开始新一轮输入时清空表达式行', () => {
+    let s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8', '=']);
+    expect(expressionText(s)).not.toBe('');
+    s = tap(s, '5');
+    expect(expressionText(s)).toBe('');
+    expect(displayText(s)).toBe('5');
+  });
+
+  it('表达式仅展示、不影响精度：1 ÷ 3 × 3 = 1', () => {
+    const s = press(['1', '/', '3', '*', '3', '=']);
+    expect(displayText(s)).toBe('1');
+    expect(expressionText(s)).toBe('1 ÷ 3 × 3 =');
+  });
+
+  it('across 等号精度不回退：1÷3= 后 ×3 = 得 1', () => {
+    const s = press(['1', '/', '3', '=', '*', '3', '=']);
+    expect(displayText(s)).toBe('1');
   });
 });

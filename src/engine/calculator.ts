@@ -16,12 +16,61 @@ export function initialState(mode: Mode = 'basic', angle: Angle = 'DEG'): CalcSt
     pendingOp: false,
     mode,
     angle,
+    lastExpression: '',
   };
 }
 
 export function displayText(s: CalcState): string {
   if (s.error) return '错误';
   return s.entry === '' ? '0' : s.entry;
+}
+
+/** 运算符展示符号（仅排版，用于表达式行）。 */
+function opSymbol(op: Op): string {
+  switch (op) {
+    case '*':
+      return '×';
+    case '/':
+      return '÷';
+    case '-':
+      return '−';
+    default:
+      return op;
+  }
+}
+
+function formatTokenNumber(v: Decimal): string {
+  try {
+    return formatDecimal(v);
+  } catch {
+    return v.toString();
+  }
+}
+
+function expressionForTokens(tokens: Token[]): string {
+  const parts: string[] = [];
+  for (const t of tokens) {
+    if (t.type === 'num') parts.push(formatTokenNumber(t.value));
+    else parts.push(opSymbol(t.op));
+  }
+  return parts.join(' ');
+}
+
+/**
+ * 表达式行文本（仅展示，绝不参与计算）：
+ * - 有进行中的 tokens：已完成序列 + 当前正在输入的操作数（未按运算符时）
+ * - tokens 为空：按 = 后保留的 lastExpression（含末尾「=」）
+ */
+export function expressionText(s: CalcState): string {
+  if (s.error) return '';
+  if (s.tokens.length === 0) return s.lastExpression;
+  const parts: string[] = [];
+  for (const t of s.tokens) {
+    if (t.type === 'num') parts.push(formatTokenNumber(t.value));
+    else parts.push(opSymbol(t.op));
+  }
+  if (!s.pendingOp) parts.push(s.entry);
+  return parts.join(' ');
 }
 
 function normalizeEntry(entry: string): string {
@@ -51,6 +100,7 @@ function errorState(s: CalcState): CalcState {
     lastOp: null,
     overwrite: true,
     pendingOp: false,
+    lastExpression: '',
   };
 }
 
@@ -110,7 +160,15 @@ function equals(s: CalcState): CalcState {
     try {
       const r = applyOp(left, s.lastOp.operand, s.lastOp.op);
       if (r.isNaN() || !r.isFinite()) throw new CalcError();
-      return { ...s, entry: formatDecimal(r), exact: r, overwrite: true, pendingOp: false };
+      const expr = `${formatTokenNumber(left)} ${opSymbol(s.lastOp.op)} ${formatTokenNumber(s.lastOp.operand)} =`;
+      return {
+        ...s,
+        entry: formatDecimal(r),
+        exact: r,
+        overwrite: true,
+        pendingOp: false,
+        lastExpression: expr,
+      };
     } catch {
       return errorState(s);
     }
@@ -141,6 +199,7 @@ function equals(s: CalcState): CalcState {
       overwrite: true,
       pendingOp: false,
       lastOp,
+      lastExpression: `${expressionForTokens(tokens)} =`,
     };
   } catch {
     return errorState(s);
@@ -268,32 +327,50 @@ function inputConstant(s: CalcState, name: 'pi'): CalcState {
 }
 
 export function reducer(s: CalcState, a: Action): CalcState {
+  let next: CalcState;
   switch (a.type) {
     case 'digit':
-      return inputDigit(s, a.value);
+      next = inputDigit(s, a.value);
+      break;
     case 'dot':
-      return inputDot(s);
+      next = inputDot(s);
+      break;
     case 'op':
-      return chooseOperator(s, a.op);
+      next = chooseOperator(s, a.op);
+      break;
     case 'equals':
-      return equals(s);
+      next = equals(s);
+      break;
     case 'clear':
-      return initialState(s.mode, s.angle);
+      next = initialState(s.mode, s.angle);
+      break;
     case 'backspace':
-      return backspace(s);
+      next = backspace(s);
+      break;
     case 'sign':
-      return toggleSign(s);
+      next = toggleSign(s);
+      break;
     case 'percent':
-      return percent(s);
+      next = percent(s);
+      break;
     case 'unary':
-      return applyUnary(s, a.fn);
+      next = applyUnary(s, a.fn);
+      break;
     case 'constant':
-      return inputConstant(s, a.name);
+      next = inputConstant(s, a.name);
+      break;
     case 'angle':
-      return s.error ? s : { ...s, angle: s.angle === 'DEG' ? 'RAD' : 'DEG' };
+      next = s.error ? s : { ...s, angle: s.angle === 'DEG' ? 'RAD' : 'DEG' };
+      break;
     case 'mode':
-      return { ...s, mode: a.mode };
+      next = { ...s, mode: a.mode };
+      break;
     default:
-      return s;
+      next = s;
   }
+  // 表达式行：只有 equals 产生 lastExpression；其余动作（模式/角度除外）清空，避免过期表达式
+  if (a.type !== 'equals' && a.type !== 'mode' && a.type !== 'angle' && next.lastExpression !== '') {
+    next = { ...next, lastExpression: '' };
+  }
+  return next;
 }
