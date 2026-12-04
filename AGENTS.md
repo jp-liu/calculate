@@ -12,7 +12,8 @@
 - `src/engine/`：纯计算引擎（`decimal.ts` / `types.ts` / `format.ts` / `evaluate.ts` / `calculator.ts`，含 `__tests__/`）
 - `src/components/`：UI（`Calculator` / `Display` / `ModeBar` / `Keypad` / `Key`）
 - `src/hooks/useCalculator.ts`：状态机 reducer 接入
-- `docs/acceptance/`：阶段3 验收证据截图与索引
+- `docs/acceptance/`：v1.0 QA 验收证据截图与索引
+- `docs/acceptance-v11/`、`docs/acceptance-v12/`：v1.1 双行显示、v1.2 视觉重做（含参照图并排对照）真机截图
 - 配置：`vite.config.ts` / `tsconfig.json` / `tailwind.config.js` / `postcss.config.js` / `package.json`
 
 ## 分支规范（团队统一规则）

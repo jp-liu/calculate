@@ -27,6 +27,8 @@ npm test         # vitest，覆盖精度/百分号/错误态/显示/交互边界
 - 科学模式：sin/cos/tan、log/ln、√、x^y、n!、π、DEG/RAD
 - 键盘支持：数字/运算符、Enter＝＝、Esc=AC、Backspace=⌫、%=百分号
 - 显示最多 12 位有效数字（仅显示层舍入，不回写内部值）；超大数转科学计数
+- 双行显示：上方灰色表达式行 + 下方大号结果，支持多步优先级连续输入；按 = 后保留完整表达式（带「=」）并显示结果；任何情况无横向滚动条
+- 视觉：深色圆角卡片 + 圆形按钮（iOS 风格），橙色运算符；右上 BASIC/SCIENTIFIC、左下「模式」菜单、左上 AC/⌫ 切换（有输入显示 ⌫ 可退格、空闲显示 AC 可清空；键盘 Esc/Backspace 亦可用）
 
 ## 精度示例（显示值）
 - `0.1 + 0.2 = 0.3`
@@ -51,10 +53,14 @@ calculate/
 │   │   └── __tests__/engine.test.ts
 │   ├── hooks/useCalculator.ts
 │   └── components/            # Calculator / Display / ModeBar / Keypad / Key
-├── docs/acceptance/           # QA 验收证据截图与索引
+├── docs/acceptance/           # v1.0 QA 验收证据截图与索引
+├── docs/acceptance-v11/       # v1.1 双行显示自检截图
+├── docs/acceptance-v12/       # v1.2 视觉重做真机截图 + 参照图并排对照
 ├── vite.config.ts / tsconfig.json / tailwind.config.js / postcss.config.js
 └── package.json
 ```
 
 ## 验收证据
-阶段3 QA 在测试环境对照《需求确认稿 v1.0》验收 **PASS**（A–G 无 FAIL / BLOCKED），截图与索引见 [`docs/acceptance/`](docs/acceptance/README.md)。被测提交 `feat/macos-calculator @ 89caccc`。
+- v1.0：阶段3 QA 对照《需求确认稿 v1.0》验收 **PASS**（A–G 无 FAIL/BLOCKED），截图见 [`docs/acceptance/`](docs/acceptance/README.md)，被测 `@89caccc`。
+- v1.1：双行表达式 + 去滚动条，功能复验 PASS，截图见 [`docs/acceptance-v11/`](docs/acceptance-v11/README.md)。
+- v1.2：视觉重做对齐参照图（深色圆角卡片/圆形按钮/橙运算符/右上 BASIC/左下模式/左上 AC⌫），独立评审 PASS，真机截图与参照图并排见 [`docs/acceptance-v12/`](docs/acceptance-v12/README.md)。
