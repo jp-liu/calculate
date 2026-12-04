@@ -32,6 +32,8 @@ export interface CalcState {
   pendingOp: boolean;
   mode: Mode;
   angle: Angle;
+  /** 仅用于「按 = 后」展示的一次完整表达式（含末尾「=」），不参与任何计算 */
+  lastExpression: string;
 }
 
 export type Action =
