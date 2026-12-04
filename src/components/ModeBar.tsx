@@ -26,7 +26,9 @@ export function ModeBar({ mode, onChange }: ModeBarProps) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="计算模式"
-        className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#ff9f0a] bg-[#2b2b2d] text-[15px] text-white transition active:scale-[0.97] hover:brightness-110"
+        className={`flex h-full w-full items-center justify-center rounded-full border-2 bg-[#48484a] text-[15px] text-white transition active:scale-[0.97] hover:brightness-110 ${
+          open ? 'border-[#ff9f0a]' : 'border-transparent'
+        }`}
       >
         模式
       </button>

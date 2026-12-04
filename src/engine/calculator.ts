@@ -25,7 +25,7 @@ export function displayText(s: CalcState): string {
   return s.entry === '' ? '0' : s.entry;
 }
 
-/** 运算符展示符号（仅排版，用于表达式行）。 */
+/** 运算符展示符号（仅排版，用于表达式串），与参照图一致：× ÷ - +（无空格）。 */
 function opSymbol(op: Op): string {
   switch (op) {
     case '*':
@@ -33,7 +33,7 @@ function opSymbol(op: Op): string {
     case '/':
       return '÷';
     case '-':
-      return '−';
+      return '-';
     default:
       return op;
   }
@@ -47,30 +47,34 @@ function formatTokenNumber(v: Decimal): string {
   }
 }
 
-function expressionForTokens(tokens: Token[]): string {
-  const parts: string[] = [];
+/** 把 tokens（含可选当前输入数）拼成无空格的表达式串，如 99×66、6527-9×8-7。 */
+function expressionForTokens(tokens: Token[], extra?: string): string {
+  let s = '';
   for (const t of tokens) {
-    if (t.type === 'num') parts.push(formatTokenNumber(t.value));
-    else parts.push(opSymbol(t.op));
+    if (t.type === 'num') s += formatTokenNumber(t.value);
+    else s += opSymbol(t.op);
   }
-  return parts.join(' ');
+  if (extra !== undefined) s += extra;
+  return s;
 }
 
 /**
- * 表达式行文本（仅展示，绝不参与计算）：
- * - 有进行中的 tokens：已完成序列 + 当前正在输入的操作数（未按运算符时）
- * - tokens 为空：按 = 后保留的 lastExpression（含末尾「=」）
+ * 输入态「大行」文本（仅展示，绝不参与计算）：
+ * - 有进行中的 tokens：整串表达式 = tokens + 当前正在输入的数（无空格）
+ * - 无 tokens：当前数（首个数、或按 = 后的结果）
  */
-export function expressionText(s: CalcState): string {
+export function bigText(s: CalcState): string {
+  if (s.error) return '错误';
+  if (s.tokens.length > 0) return expressionForTokens(s.tokens, s.pendingOp ? undefined : s.entry);
+  return s.entry === '' ? '0' : s.entry;
+}
+
+/**
+ * 小灰行文本：仅「刚按 =、尚未开始新输入」时显示刚算完的完整表达式（不带「=」）；输入态为空。
+ */
+export function smallText(s: CalcState): string {
   if (s.error) return '';
-  if (s.tokens.length === 0) return s.lastExpression;
-  const parts: string[] = [];
-  for (const t of s.tokens) {
-    if (t.type === 'num') parts.push(formatTokenNumber(t.value));
-    else parts.push(opSymbol(t.op));
-  }
-  if (!s.pendingOp) parts.push(s.entry);
-  return parts.join(' ');
+  return s.tokens.length === 0 ? s.lastExpression : '';
 }
 
 function normalizeEntry(entry: string): string {
@@ -160,7 +164,7 @@ function equals(s: CalcState): CalcState {
     try {
       const r = applyOp(left, s.lastOp.operand, s.lastOp.op);
       if (r.isNaN() || !r.isFinite()) throw new CalcError();
-      const expr = `${formatTokenNumber(left)} ${opSymbol(s.lastOp.op)} ${formatTokenNumber(s.lastOp.operand)} =`;
+      const expr = `${formatTokenNumber(left)}${opSymbol(s.lastOp.op)}${formatTokenNumber(s.lastOp.operand)}`;
       return {
         ...s,
         entry: formatDecimal(r),
@@ -199,7 +203,7 @@ function equals(s: CalcState): CalcState {
       overwrite: true,
       pendingOp: false,
       lastOp,
-      lastExpression: `${expressionForTokens(tokens)} =`,
+      lastExpression: expressionForTokens(tokens),
     };
   } catch {
     return errorState(s);

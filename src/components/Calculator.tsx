@@ -4,7 +4,7 @@ import { Display } from './Display';
 import { Keypad } from './Keypad';
 
 export function Calculator() {
-  const { state, dispatch, display, expression } = useCalculator();
+  const { state, dispatch, big, small } = useCalculator();
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -79,7 +79,7 @@ export function Calculator() {
           {state.mode === 'scientific' ? 'SCIENTIFIC' : 'BASIC'}
         </span>
       </div>
-      <Display expression={expression} text={display} />
+      <Display big={big} small={small} />
       <Keypad state={state} dispatch={dispatch} />
     </div>
   );

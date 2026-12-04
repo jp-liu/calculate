@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { reducer, initialState, displayText, expressionText } from '../calculator';
+import { reducer, initialState, displayText, bigText, smallText } from '../calculator';
 import type { CalcState, Mode, Op, UnaryFn } from '../types';
 
 function tap(state: CalcState, key: string): CalcState {
@@ -215,34 +215,59 @@ describe('模式切换保留状态', () => {
   });
 });
 
-describe('v1.1 双行表达式（仅展示，不参与计算）', () => {
-  it('输入中实时显示整串表达式（多步优先级）', () => {
-    const s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8']);
-    expect(expressionText(s)).toBe('8888 + 8888 ÷ 88 − 88 ÷ 88');
+describe('v1.3 双行显示时机（输入态大号表达式 / 按=后小灰表达式+大结果）', () => {
+  it('输入态：大行显示整串表达式，小灰行留空（99×66）', () => {
+    const s = press(['9', '9', '*', '6', '6']);
+    expect(bigText(s)).toBe('99×66');
+    expect(smallText(s)).toBe('');
   });
 
-  it('AC-V11-1/2 按 = 后表达式保留全式并带「=」，结果 = 8988', () => {
-    const s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8', '=']);
-    expect(displayText(s)).toBe('8988');
-    expect(expressionText(s)).toBe('8888 + 8888 ÷ 88 − 88 ÷ 88 =');
+  it('按 = 后：小灰行显示表达式（不带=），大行显示结果 6534', () => {
+    const s = press(['9', '9', '*', '6', '6', '=']);
+    expect(bigText(s)).toBe('6534');
+    expect(smallText(s)).toBe('99×66');
+    expect(displayText(s)).toBe('6534');
   });
 
-  it('开始新一轮输入时清空表达式行', () => {
-    let s = press(['8', '8', '8', '8', '+', '8', '8', '8', '8', '/', '8', '8', '-', '8', '8', '/', '8', '8', '=']);
-    expect(expressionText(s)).not.toBe('');
+  it('连续计算 6534-7 = 6527：输入态大号 6534-7，按=后小行 6534-7 大行 6527', () => {
+    let s = press(['9', '9', '*', '6', '6', '=']);
+    for (const k of ['-', '7']) s = tap(s, k);
+    expect(bigText(s)).toBe('6534-7');
+    expect(smallText(s)).toBe('');
+    s = tap(s, '=');
+    expect(bigText(s)).toBe('6527');
+    expect(smallText(s)).toBe('6534-7');
+  });
+
+  it('多步优先级 6527-9×8-7 = 6448：输入态大号全串，按=后小行全串/大行 6448', () => {
+    let s = press(['9', '9', '*', '6', '6', '=']);
+    for (const k of ['-', '7', '=']) s = tap(s, k);
+    for (const k of ['-', '9', '*', '8', '-', '7']) s = tap(s, k);
+    expect(bigText(s)).toBe('6527-9×8-7');
+    expect(smallText(s)).toBe('');
+    s = tap(s, '=');
+    expect(bigText(s)).toBe('6448');
+    expect(smallText(s)).toBe('6527-9×8-7');
+  });
+
+  it('开始新输入清空小灰行、大行显示新数', () => {
+    let s = press(['9', '9', '*', '6', '6', '=']);
+    expect(smallText(s)).toBe('99×66');
     s = tap(s, '5');
-    expect(expressionText(s)).toBe('');
-    expect(displayText(s)).toBe('5');
+    expect(smallText(s)).toBe('');
+    expect(bigText(s)).toBe('5');
   });
 
-  it('表达式仅展示、不影响精度：1 ÷ 3 × 3 = 1', () => {
+  it('精度不回退：1÷3×3=1（小行 1÷3×3、大行 1）', () => {
     const s = press(['1', '/', '3', '*', '3', '=']);
     expect(displayText(s)).toBe('1');
-    expect(expressionText(s)).toBe('1 ÷ 3 × 3 =');
+    expect(bigText(s)).toBe('1');
+    expect(smallText(s)).toBe('1÷3×3');
   });
 
-  it('across 等号精度不回退：1÷3= 后 ×3 = 得 1', () => {
-    const s = press(['1', '/', '3', '=', '*', '3', '=']);
-    expect(displayText(s)).toBe('1');
+  it('错误态：大行「错误」、小行空', () => {
+    const s = press(['5', '/', '0', '=']);
+    expect(bigText(s)).toBe('错误');
+    expect(smallText(s)).toBe('');
   });
 });
