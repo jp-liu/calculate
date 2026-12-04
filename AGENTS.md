@@ -4,9 +4,9 @@
 
 ## 项目简介
 - 名称：calculate
-- 类型：纯前端单页计算器（零依赖，单文件 HTML + 原生 JS）
-- 入口：`index.html`（页面）、`calc.js`（逻辑）
-- 目标：基础计算器 → 支持普通/科学模式切换 → 历史记录功能
+- 类型：纯前端计算器（Vite + React + TypeScript + Tailwind CSS 工程）
+- 计算引擎：`src/engine`（基于 decimal.js，内部精度 40 位，四则运算全程使用 Decimal）
+- 目标：苹果桌面（macOS）计算器风格，计算精确，支持 基本 / 科学 两种计算模式切换
 
 ## 分支规范（需求 → 一条长期 base 开发分支）
 
@@ -19,8 +19,11 @@
 - type 取值：feat / fix / refactor / perf / docs / test / style / chore / ci / hotfix / release
 
 ## 快捷指令
-- **上线**：基于当前开发分支（base）创建 `release/vX.Y.Z` 上线分支并 push 远端（只建分支）。
-- **PR**：把当前分支 PR 到主分支 main/master（受本文件约束）。
+- **开发**：`npm install` 安装依赖，`npm run dev` 启动本地开发服务。
+- **构建**：`npm run build`（`tsc --noEmit` 类型检查 + `vite build` 产出 `dist/`）。
+- **测试**：`npm test`（vitest 运行 `src/**/*.test.ts`）。
+- **上线**：基于当前需求 base 创建 `release/vX.Y.Z` 上线分支并 push 远端（只建分支）。
+- **PR**：把当前分支 PR 到主分支 main（受本文件约束）。
 - **发布**：把当前 release 分支 PR 到主分支（正式上线）。
 
 ## 提交规范
@@ -28,15 +31,20 @@
 - 例：`feat(calc): 增加科学计算器模式切换`
 
 ## 运行与验证
-- 直接用浏览器打开 `index.html` 即可运行（无需构建、无需安装依赖）
-- 本地验证：在浏览器中手动验证加减乘除、等号、正负号、百分号
-- 若引入自动化测试，使用 Node 直接测 `calc.js` 导出的纯函数（当前为 IIFE，无导出，测试可通过 DOM 模拟或后续重构）
+- 安装依赖：`npm install`
+- 本地开发：`npm run dev`
+- 构建：`npm run build`（类型检查 + 构建，输出 `dist/`）
+- 单元测试：`npm test`（覆盖精度断言、百分号语义、错误态、显示与交互边界）
+- 计算逻辑必须与 UI 分离：`src/engine` 为纯逻辑，可独立单测
 
 ## 代码风格
-- 原生 ES5+ 语法，不使用构建工具与第三方依赖
-- 保持 `calc.js` 逻辑与 DOM 分离，便于测试
+- TypeScript + React 函数组件 + Hooks；Tailwind CSS 编写样式
+- 四则运算与函数计算一律走 decimal.js 的 Decimal，**禁止用 JS 原生 number 直接参与运算**；仅显示层做舍入
+- 不引入 UI 组件库 / 图标库，苹果风格手写实现
+- 纯前端、无后端、无数据持久化
 
 ## 给 Agent 的说明
-- 改动前先读本文件与 `calc.js`
-- 不要引入新依赖或构建步骤
+- 改动前先读本文件、`src/engine` 与 `src/components`
+- 计算相关改动必须补充/运行 `src/engine/__tests__` 单测，并保持 `npm run build`、`npm test` 全绿
 - 不要修改本文件的分支/提交规范部分，除非人类明确要求
+- 本需求（苹果桌面风格精确计算器 v2）在 `feat/macos-calculator` 分支开发
