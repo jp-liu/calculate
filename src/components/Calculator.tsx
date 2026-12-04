@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useCalculator } from '../hooks/useCalculator';
 import { Display } from './Display';
 import { Keypad } from './Keypad';
-import { ModeBar } from './ModeBar';
 
 export function Calculator() {
   const { state, dispatch, display, expression } = useCalculator();
@@ -69,20 +68,19 @@ export function Calculator() {
   }, [dispatch]);
 
   return (
-    <div className="w-[232px] overflow-hidden rounded-[10px] bg-[#3a3a3a] shadow-[0_18px_48px_-12px_rgba(0,0,0,0.75)] ring-1 ring-black/40">
-      <div className="flex h-7 items-center gap-2 px-2.5">
-        <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-        <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-        <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+    <div className="w-[360px] rounded-[24px] bg-[#2b2b2d] px-5 pb-6 pt-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] ring-1 ring-white/5">
+      <div className="mb-2 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+          <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+          <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+        </div>
+        <span className="text-[11px] font-semibold tracking-widest text-[#8e8e93]">
+          {state.mode === 'scientific' ? 'SCIENTIFIC' : 'BASIC'}
+        </span>
       </div>
       <Display expression={expression} text={display} />
-      <div className="px-1.5 pb-1.5 pt-1.5">
-        <Keypad state={state} dispatch={dispatch} />
-        <div className="mt-1 flex items-center justify-between px-0.5">
-          <ModeBar mode={state.mode} onChange={(m) => dispatch({ type: 'mode', mode: m })} />
-          <span className="text-[10px] text-[#8a8a8a]">⌫ 退格</span>
-        </div>
-      </div>
+      <Keypad state={state} dispatch={dispatch} />
     </div>
   );
 }

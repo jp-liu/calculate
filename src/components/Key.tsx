@@ -7,40 +7,33 @@ interface KeyProps {
   onClick: () => void;
   variant?: KeyVariant;
   active?: boolean;
-  wide?: boolean;
   scientific?: boolean;
   ariaLabel?: string;
 }
 
 const BASE =
-  'select-none rounded-[8px] font-normal transition-[filter,transform,background-color] duration-100 active:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
+  'flex aspect-square w-full select-none items-center justify-center rounded-full transition-[filter,transform,background-color] duration-100 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
 
 const VARIANT: Record<KeyVariant, string> = {
-  num: 'bg-[#4d4d4d] text-white hover:brightness-110',
-  fn: 'bg-[#a5a5a5] text-black hover:brightness-105',
+  num: 'bg-[#3a3a3c] text-white hover:brightness-110',
+  fn: 'bg-[#48484a] text-white hover:brightness-110',
   op: 'bg-[#ff9f0a] text-white hover:brightness-110',
-  sci: 'bg-[#4d4d4d] text-white hover:brightness-110',
+  sci: 'bg-[#3a3a3c] text-white hover:brightness-110',
   equals: 'bg-[#ff9f0a] text-white hover:brightness-110',
 };
 
-export function Key({
-  children,
-  onClick,
-  variant = 'num',
-  active = false,
-  wide = false,
-  scientific = false,
-  ariaLabel,
-}: KeyProps) {
-  const size = scientific ? 'h-8 text-[12px]' : 'h-11 text-[18px]';
+const SIZE: Record<KeyVariant, string> = {
+  num: 'text-[28px]',
+  fn: 'text-[24px]',
+  op: 'text-[30px]',
+  sci: 'text-[12px]',
+  equals: 'text-[30px]',
+};
+
+export function Key({ children, onClick, variant = 'num', active = false, scientific = false, ariaLabel }: KeyProps) {
   const color = active ? 'bg-white text-[#ff9f0a] hover:bg-white' : VARIANT[variant];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      className={`${BASE} ${size} ${color} ${wide ? 'col-span-2' : ''}`}
-    >
+    <button type="button" onClick={onClick} aria-label={ariaLabel} className={`${BASE} ${color} ${SIZE[variant]}`}>
       {children}
     </button>
   );
