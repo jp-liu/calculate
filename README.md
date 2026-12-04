@@ -33,3 +33,28 @@ npm test         # vitest，覆盖精度/百分号/错误态/显示/交互边界
 - `1.005 × 100 = 100.5`
 - `1 ÷ 3 × 3 = 1`
 - `2 ÷ 3 = 0.666666666667`
+
+## 项目结构
+```
+calculate/
+├── index.html                 # Vite 入口
+├── src/
+│   ├── main.tsx               # React 挂载
+│   ├── App.tsx
+│   ├── index.css              # Tailwind 指令
+│   ├── engine/                # 纯计算引擎（可独立单测）
+│   │   ├── decimal.ts         # decimal.js 配置（precision=40 / HALF_UP）与 π
+│   │   ├── types.ts
+│   │   ├── format.ts          # 12 位有效数字显示格式化
+│   │   ├── evaluate.ts        # 优先级求值（全程 Decimal）
+│   │   ├── calculator.ts      # 计算器状态机 reducer
+│   │   └── __tests__/engine.test.ts
+│   ├── hooks/useCalculator.ts
+│   └── components/            # Calculator / Display / ModeBar / Keypad / Key
+├── docs/acceptance/           # QA 验收证据截图与索引
+├── vite.config.ts / tsconfig.json / tailwind.config.js / postcss.config.js
+└── package.json
+```
+
+## 验收证据
+阶段3 QA 在测试环境对照《需求确认稿 v1.0》验收 **PASS**（A–G 无 FAIL / BLOCKED），截图与索引见 [`docs/acceptance/`](docs/acceptance/README.md)。被测提交 `feat/macos-calculator @ 89caccc`。

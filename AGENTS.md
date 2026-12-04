@@ -8,6 +8,13 @@
 - 计算引擎：`src/engine`（基于 decimal.js，内部精度 40 位，四则运算全程使用 Decimal）
 - 目标：苹果桌面（macOS）计算器风格，计算精确，支持 基本 / 科学 两种计算模式切换
 
+## 项目结构
+- `src/engine/`：纯计算引擎（`decimal.ts` / `types.ts` / `format.ts` / `evaluate.ts` / `calculator.ts`，含 `__tests__/`）
+- `src/components/`：UI（`Calculator` / `Display` / `ModeBar` / `Keypad` / `Key`）
+- `src/hooks/useCalculator.ts`：状态机 reducer 接入
+- `docs/acceptance/`：阶段3 验收证据截图与索引
+- 配置：`vite.config.ts` / `tsconfig.json` / `tailwind.config.js` / `postcss.config.js` / `package.json`
+
 ## 分支规范（需求 → 一条长期 base 开发分支）
 
 **核心模型**：一个需求 = 一条 base 开发分支。需求确认后第一步就为它建一条开发分支作为该需求的 base 并 push 远端；该需求下的需求实现、缺陷修复、文档总结全部基于这条 base 迁出 worktree 开发，做完都合并回这条 base；新需求 = 新开发分支，绝不复用旧 base。
