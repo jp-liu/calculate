@@ -27,9 +27,9 @@ export function Keypad({ state, dispatch }: KeypadProps) {
   const op = (o: Op) => dispatch({ type: 'op', op: o });
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-1.5">
       {sci && (
-        <div className="grid grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-5 gap-1.5">
           {SCI_UNARY.map((fn) => (
             <Key key={fn} scientific variant="sci" onClick={() => dispatch({ type: 'unary', fn })}>
               {fn}
@@ -53,12 +53,9 @@ export function Keypad({ state, dispatch }: KeypadProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-1.5">
         <Key variant="fn" onClick={() => dispatch({ type: 'clear' })}>
           AC
-        </Key>
-        <Key variant="fn" onClick={() => dispatch({ type: 'backspace' })} ariaLabel="退格">
-          ⌫
         </Key>
         <Key variant="fn" onClick={() => dispatch({ type: 'sign' })}>
           ±
@@ -66,35 +63,37 @@ export function Keypad({ state, dispatch }: KeypadProps) {
         <Key variant="fn" onClick={() => dispatch({ type: 'percent' })}>
           %
         </Key>
+        <Key variant="op" onClick={() => op('/')} active={pendingOp === '/'}>
+          {OP_LABEL['/']}
+        </Key>
 
         <Key onClick={() => digit('7')}>7</Key>
         <Key onClick={() => digit('8')}>8</Key>
         <Key onClick={() => digit('9')}>9</Key>
-        <Key variant="op" onClick={() => op('/')} active={pendingOp === '/'}>
-          {OP_LABEL['/']}
+        <Key variant="op" onClick={() => op('*')} active={pendingOp === '*'}>
+          {OP_LABEL['*']}
         </Key>
 
         <Key onClick={() => digit('4')}>4</Key>
         <Key onClick={() => digit('5')}>5</Key>
         <Key onClick={() => digit('6')}>6</Key>
-        <Key variant="op" onClick={() => op('*')} active={pendingOp === '*'}>
-          {OP_LABEL['*']}
+        <Key variant="op" onClick={() => op('-')} active={pendingOp === '-'}>
+          {OP_LABEL['-']}
         </Key>
 
         <Key onClick={() => digit('1')}>1</Key>
         <Key onClick={() => digit('2')}>2</Key>
         <Key onClick={() => digit('3')}>3</Key>
-        <Key variant="op" onClick={() => op('-')} active={pendingOp === '-'}>
-          {OP_LABEL['-']}
+        <Key variant="op" onClick={() => op('+')} active={pendingOp === '+'}>
+          {OP_LABEL['+']}
         </Key>
 
-        <Key onClick={() => digit('0')}>0</Key>
+        <Key wide onClick={() => digit('0')}>
+          0
+        </Key>
         <Key onClick={() => dispatch({ type: 'dot' })}>.</Key>
         <Key variant="equals" onClick={() => dispatch({ type: 'equals' })}>
           =
-        </Key>
-        <Key variant="op" onClick={() => op('+')} active={pendingOp === '+'}>
-          {OP_LABEL['+']}
         </Key>
       </div>
     </div>

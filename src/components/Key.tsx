@@ -13,13 +13,13 @@ interface KeyProps {
 }
 
 const BASE =
-  'select-none rounded-2xl font-medium transition-[filter,transform,background-color] duration-100 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
+  'select-none rounded-[8px] font-normal transition-[filter,transform,background-color] duration-100 active:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
 
 const VARIANT: Record<KeyVariant, string> = {
-  num: 'bg-[#333333] text-white hover:brightness-110',
+  num: 'bg-[#4d4d4d] text-white hover:brightness-110',
   fn: 'bg-[#a5a5a5] text-black hover:brightness-105',
   op: 'bg-[#ff9f0a] text-white hover:brightness-110',
-  sci: 'bg-[#2c2c2e] text-white hover:bg-[#3a3a3c]',
+  sci: 'bg-[#4d4d4d] text-white hover:brightness-110',
   equals: 'bg-[#ff9f0a] text-white hover:brightness-110',
 };
 
@@ -32,7 +32,7 @@ export function Key({
   scientific = false,
   ariaLabel,
 }: KeyProps) {
-  const size = scientific ? 'h-11 text-sm' : 'h-14 text-2xl';
+  const size = scientific ? 'h-8 text-[12px]' : 'h-11 text-[18px]';
   const color = active ? 'bg-white text-[#ff9f0a] hover:bg-white' : VARIANT[variant];
   return (
     <button
